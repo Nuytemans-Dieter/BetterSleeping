@@ -94,6 +94,9 @@ public class BetterSleeping extends JavaPlugin implements IReloadable
         BPCommandHandler commandHandler = injector.getInstance(BPCommandHandler.class);
         getCommand("bettersleeping").setExecutor( commandHandler );
 
+        // Handle animations
+        this.animationHandler = injector.getInstance(AnimationHandler.class);
+
         // Register events
 
         registerEvents(
@@ -101,7 +104,7 @@ public class BetterSleeping extends JavaPlugin implements IReloadable
             injector.getInstance(BuffsHandler.class),
             injector.getInstance(TimeSetToDayCounter.class),
             injector.getInstance(PhantomHandler.class),
-            injector.getInstance(AnimationHandler.class)
+            this.animationHandler
         );
 
         // Handle sleeping through a runnable
