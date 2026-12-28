@@ -202,6 +202,13 @@ public class SleepRunnable extends BukkitRunnable
         else
         {
             this.sleepWorld.clearWeather();
+
+            // Skipping a thunderstorm during the day is done now, it must not carry over to the next night
+            if (this.sleepWorld.getInternalTime() < TimeUtil.BED_TIME_RAIN_NIGHT)
+            {
+                this.isSkipping = false;
+                this.sleepers.clear();
+            }
         }
 
         // Calculate the acceleration
