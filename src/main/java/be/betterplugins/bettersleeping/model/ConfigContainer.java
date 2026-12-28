@@ -10,6 +10,7 @@ import be.dezijwegel.betteryaml.validation.validator.string.ToLowerCase;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -115,5 +116,18 @@ public class ConfigContainer
     public @NotNull YamlConfiguration getSleeping_settings()
     {
         return sleeping_settings;
+    }
+
+    /**
+     * Check whether the config allows BetterSleeping to make changes to this world
+     *
+     * @param config the loaded configuration
+     * @param world the world to be checked
+     * @return false only if the world is explicitly disabled in sleeping_settings.yml
+     */
+    public static boolean isEnabledInConfig(ConfigContainer config, World world)
+    {
+        String path = "world_settings." + world.getName() + ".enabled";
+        return !config.getSleeping_settings().contains(path) || config.getSleeping_settings().getBoolean(path);
     }
 }

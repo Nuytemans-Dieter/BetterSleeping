@@ -12,7 +12,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import org.bukkit.GameRule;
 import org.bukkit.World;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +29,6 @@ public class SleepWorldManager
     @Inject
     public SleepWorldManager(List<World> allWorlds, ConfigContainer config, BypassChecker bypassChecker, Messenger messenger, AnimationHandler animationHandler, JavaPlugin plugin, BPLogger logger)
     {
-        YamlConfiguration sleepingSettings = config.getSleeping_settings();
         this.sleepRunnables = new DoubleMap<>();
 
         this.animationHandler = animationHandler;
@@ -44,8 +42,7 @@ public class SleepWorldManager
                 continue;
             }
 
-            String isEnabledPath = "world_settings." + world.getName() + ".enabled";
-            boolean isEnabled = ( !sleepingSettings.contains(isEnabledPath) ) || sleepingSettings.getBoolean(isEnabledPath);
+            boolean isEnabled = ConfigContainer.isEnabledInConfig(config, world);
 
             Boolean doDayLightRule = world.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE);
             boolean doDayLightCycle = doDayLightRule == null || doDayLightRule;

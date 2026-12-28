@@ -1,10 +1,12 @@
 package model.world;
 
+import be.betterplugins.bettersleeping.model.ConfigContainer;
 import be.betterplugins.bettersleeping.model.world.WorldState;
 import be.betterplugins.bettersleeping.model.world.WorldStateHandler;
 import be.betterplugins.core.messaging.logging.BPLogger;
 import org.bukkit.GameRule;
 import org.bukkit.World;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.Before;
 import org.junit.Rule;
@@ -31,6 +33,8 @@ public class WorldStateHandlerTest
 
     private JavaPlugin plugin;
     private File file;
+    private ConfigContainer config;
+    private YamlConfiguration sleepingSettings;
 
     @Before
     public void setUp()
@@ -38,6 +42,10 @@ public class WorldStateHandlerTest
         plugin = mock(JavaPlugin.class);
         when(plugin.getDataFolder()).thenReturn(folder.getRoot());
         file = new File(folder.getRoot(), "world-states.yml");
+
+        sleepingSettings = new YamlConfiguration();
+        config = mock(ConfigContainer.class);
+        when(config.getSleeping_settings()).thenReturn(sleepingSettings);
     }
 
     /**
@@ -64,7 +72,7 @@ public class WorldStateHandlerTest
      */
     private WorldStateHandler start(World... worlds)
     {
-        WorldStateHandler handler = new WorldStateHandler(Arrays.asList(worlds), plugin, mock(BPLogger.class));
+        WorldStateHandler handler = new WorldStateHandler(Arrays.asList(worlds), plugin, config, mock(BPLogger.class));
         handler.setWorldStates(new WorldState(false, 200));
         return handler;
     }
@@ -73,6 +81,52 @@ public class WorldStateHandlerTest
     {
         assertEquals(cycle, world.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE));
         assertEquals((Integer) percentage, world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE));
+    }
+
+    private World createNamedWorld(String name, boolean cycle, int percentage)
+    {
+        World world = createWorld(cycle, percentage);
+        when(world.getName()).thenReturn(name);
+        return world;
+    }
+
+    @Test
+    public void testDisabledWorldIsLeftAlone()
+    {
+        World enabled = createNamedWorld("world", true, 50);
+        World disabled = createNamedWorld("creative", true, 50);
+        sleepingSettings.set("world_settings.creative.enabled", false);
+
+        WorldStateHandler handler = start(enabled, disabled);
+        assertRules(enabled, false, 200);
+        assertRules(disabled, true, 50);
+
+        // Changes made while the plugin is running are not reverted
+        disabled.setGameRule(GameRule.PLAYERS_SLEEPING_PERCENTAGE, 30);
+        handler.revertWorldStates();
+        assertRules(enabled, true, 50);
+        assertRules(disabled, true, 30);
+        verify(disabled, times(1)).setGameRule(any(), any());
+        assertFalse(file.exists());
+    }
+
+    @Test
+    public void testWorldDisabledAfterCrashIsRestored()
+    {
+        World world = createNamedWorld("creative", true, 50);
+        start(world);
+
+        sleepingSettings.set("world_settings.creative.enabled", false);
+        start(world);
+        assertRules(world, true, 50);
+        assertTrue(file.exists());
+
+        // Crash again, before the restored game rules were saved by the server
+        world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        world.setGameRule(GameRule.PLAYERS_SLEEPING_PERCENTAGE, 200);
+        start(world).revertWorldStates();
+        assertRules(world, true, 50);
+        assertFalse(file.exists());
     }
 
     @Test

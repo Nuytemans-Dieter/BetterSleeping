@@ -1,5 +1,6 @@
 package be.betterplugins.bettersleeping.model.world;
 
+import be.betterplugins.bettersleeping.model.ConfigContainer;
 import be.betterplugins.core.messaging.logging.BPLogger;
 import com.google.inject.Inject;
 import org.bukkit.World;
@@ -22,6 +23,10 @@ public class WorldStateHandler
     private static final String SLEEPING_PERCENTAGE = "playersSleepingPercentage";
 
     private final Map<World, WorldState> worldWorldStateMap;
+    /**
+     * Worlds that are disabled in the config, these are only restored if our temporary changes were left behind
+     */
+    private final Map<World, WorldState> disabledWorldStateMap;
     private final BPLogger logger;
 
     /**
@@ -31,19 +36,21 @@ public class WorldStateHandler
     private final File file;
 
     @Inject
-    public WorldStateHandler(List<World> worlds, JavaPlugin plugin, BPLogger logger)
+    public WorldStateHandler(List<World> worlds, JavaPlugin plugin, ConfigContainer config, BPLogger logger)
     {
         this.logger = logger;
         this.file = new File( plugin.getDataFolder(), "world-states.yml" );
         this.worldWorldStateMap = new HashMap<>();
+        this.disabledWorldStateMap = new HashMap<>();
         for (World world : worlds)
         {
-            this.worldWorldStateMap.put(world, new WorldState( world, logger ));
+            Map<World, WorldState> states = ConfigContainer.isEnabledInConfig( config, world ) ? this.worldWorldStateMap : this.disabledWorldStateMap;
+            states.put(world, new WorldState( world, logger ));
         }
     }
 
     /**
-     * Make temporary world state changes to all worlds
+     * Make temporary world state changes to all worlds that are not disabled in the config
      */
     public void setWorldStates(WorldState state)
     {
@@ -70,6 +77,18 @@ public class WorldStateHandler
         {
             state.applyState( world );
         }
+
+        // A world may have been disabled after a crash. Its saved state is kept until a clean shutdown
+        for (Map.Entry<World, WorldState> entry : disabledWorldStateMap.entrySet())
+        {
+            ConfigurationSection section = saved.getConfigurationSection( entry.getKey().getUID().toString() );
+            if (section != null)
+            {
+                logger.log(Level.CONFIG, "World '" + entry.getKey().getName() + "' was not restored during the last shutdown, using its saved state");
+                WorldState original = new WorldState( section.getBoolean(DAYLIGHT_CYCLE, true), section.getInt(SLEEPING_PERCENTAGE, 100) );
+                entry.getValue().recover( state, original ).applyState( entry.getKey() );
+            }
+        }
     }
 
     /**
@@ -82,6 +101,10 @@ public class WorldStateHandler
         {
             entry.getValue().applyState( entry.getKey() );
             saved.set( entry.getKey().getUID().toString(), null );
+        }
+        for (World world : disabledWorldStateMap.keySet())
+        {
+            saved.set( world.getUID().toString(), null );
         }
 
         // Worlds that are not loaded right now may still have to be restored later
