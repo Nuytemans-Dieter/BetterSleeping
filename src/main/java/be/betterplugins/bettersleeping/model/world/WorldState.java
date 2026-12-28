@@ -24,7 +24,7 @@ public class WorldState
         Boolean doTime = world.getGameRuleValue(GameRule.DO_DAYLIGHT_CYCLE);
         this.doDayLightCycle = doTime == null || doTime;
 
-        this.supportsSleepingPercentage = this.hasGameRule( "playersSleepingPercentage" );
+        this.supportsSleepingPercentage = this.hasSleepingPercentage();
         if (supportsSleepingPercentage)
         {
             Integer percentage = world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE);
@@ -38,11 +38,13 @@ public class WorldState
         logger.log(Level.FINER, "Worldstate for world '" + world.getName() + "': Cycle time: " + doDayLightCycle + ", 1.17+? " + supportsSleepingPercentage + ", percentage setting? " + percentageSetting);
     }
 
-    private boolean hasGameRule(String gameRule)
+    private boolean hasSleepingPercentage()
     {
         for (GameRule rule : GameRule.values())
         {
-            if (rule.getName().equalsIgnoreCase(gameRule))
+            // Renamed in newer Minecraft versions, where Paper also adds a namespace: "minecraft:players_sleeping_percentage"
+            String name = rule.getName();
+            if (name.equalsIgnoreCase("playersSleepingPercentage") || name.endsWith("players_sleeping_percentage"))
                 return true;
         }
         return false;
@@ -56,7 +58,7 @@ public class WorldState
     public WorldState(final boolean doDayLightCycle, final int percentageSetting)
     {
         this.doDayLightCycle = doDayLightCycle;
-        this.supportsSleepingPercentage = this.hasGameRule( "playersSleepingPercentage" );
+        this.supportsSleepingPercentage = this.hasSleepingPercentage();
         this.percentageSetting = percentageSetting;
     }
 

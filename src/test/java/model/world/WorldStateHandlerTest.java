@@ -147,6 +147,26 @@ public class WorldStateHandlerTest
     }
 
     @Test
+    public void testRenamedSleepingPercentage()
+    {
+        for (String name : new String[] { "players_sleeping_percentage", "minecraft:players_sleeping_percentage" })
+        {
+            GameRule<?> renamed = mock(GameRule.class);
+            when(renamed.getName()).thenReturn(name);
+            GameRule<?>[] newRules = { renamed };
+            World world = createWorld(true, 50);
+            try (MockedStatic<GameRule> gameRule = mockStatic(GameRule.class))
+            {
+                gameRule.when(GameRule::values).thenReturn(newRules);
+                WorldStateHandler handler = start(world);
+                assertRules(world, false, 200);
+                handler.revertWorldStates();
+            }
+            assertRules(world, true, 50);
+        }
+    }
+
+    @Test
     public void testOriginalsAreSavedBeforeChangingWorlds()
     {
         World world = createWorld(true, 50);
