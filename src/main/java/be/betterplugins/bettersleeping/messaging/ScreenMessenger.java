@@ -33,9 +33,10 @@ public class ScreenMessenger extends Messenger
     @Override
     protected void sendMessage(CommandSender receiver, String message)
     {
-        if (receiver instanceof Player)
+        // Players without a join event (e.g. NPCs) do not have a sender
+        ScreenMessageSender sender = receiver instanceof Player ? playerMessengerMap.get( receiver ) : null;
+        if (sender != null)
         {
-            ScreenMessageSender sender = playerMessengerMap.get( receiver );
             sender.sendMessage(message);
         }
         else
