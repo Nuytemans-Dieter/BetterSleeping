@@ -35,7 +35,7 @@ public class ConfigContainer
             (
                 "en-US",
                 true,
-                "de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "ja-JP", "nl-BE", "pt-PT", "ru-RU", "silent", "zh-CN", "zh-HK", "zh-TW")
+                "de-DE", "en-US", "es-ES", "fr-FR", "it-IT", "ja-JP", "nl-BE", "pl-PL", "pt-PT", "ru-RU", "silent", "ua-UA", "zh-CN", "zh-HK", "zh-TW")
             )
             .addValidator(
                 "logging_level", new StringWhiteList("Default", true, "Default", "Config", "All")
