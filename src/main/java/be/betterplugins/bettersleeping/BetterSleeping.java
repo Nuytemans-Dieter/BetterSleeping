@@ -122,10 +122,9 @@ public class BetterSleeping extends JavaPlugin implements IReloadable
         {
             try
             {
-                Class.forName("me.gsit.api.events.PlayerPoseEvent");
-                this.getServer().getPluginManager().registerEvents(injector.getInstance(GSitListener.class), this);
+                injector.getInstance(GSitListener.class).register(this.getServer().getPluginManager(), this);
             }
-            catch (ClassNotFoundException ignored)
+            catch (ReflectiveOperationException | LinkageError ignored)
             {
                 logger.log(Level.WARNING, ChatColor.RED + "Your GSit version is incompatible with this version of BetterSleeping, GSit support cannot enable");
             }
