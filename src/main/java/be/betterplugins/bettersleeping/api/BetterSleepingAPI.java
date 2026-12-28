@@ -63,7 +63,7 @@ public class BetterSleepingAPI
      */
     public void playerLeavebed (Player player)
     {
-        this.sleepWorldManager.addSleeper( player );
+        this.sleepWorldManager.removeSleeper( player );
     }
 
 
