@@ -119,7 +119,7 @@ public class SleepWorldManager
     {
         SleepRunnable runnable = sleepRunnables.getBackward( player.getWorld() );
         if (runnable != null)
-            runnable.addSleeper( player );
+            runnable.removeSleeper( player );
     }
 
 
