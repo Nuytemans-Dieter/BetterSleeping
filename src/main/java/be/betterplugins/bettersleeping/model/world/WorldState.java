@@ -73,4 +73,30 @@ public class WorldState
             world.setGameRule( GameRule.PLAYERS_SLEEPING_PERCENTAGE, this.percentageSetting );
         }
     }
+
+    /**
+     * Replace the values that were left behind by our temporary state, e.g. because the server crashed.
+     * A value is only replaced when it still equals the temporary value, any other value was set by someone else.
+     *
+     * @param temporary the temporary state that is applied while BetterSleeping is active
+     * @param original  the original state that was saved before the temporary state was applied
+     * @return the state that should be restored
+     */
+    WorldState recover(WorldState temporary, WorldState original)
+    {
+        return new WorldState(
+                this.doDayLightCycle == temporary.doDayLightCycle ? original.doDayLightCycle : this.doDayLightCycle,
+                this.percentageSetting == temporary.percentageSetting ? original.percentageSetting : this.percentageSetting
+        );
+    }
+
+    boolean isDoDayLightCycle()
+    {
+        return doDayLightCycle;
+    }
+
+    int getPercentageSetting()
+    {
+        return percentageSetting;
+    }
 }
