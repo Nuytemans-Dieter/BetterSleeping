@@ -83,25 +83,25 @@ public class BuffsHandler implements Listener {
                     "buff_received",
                     new MsgEntry("<var>", "" + sleepingBuffs.size())
             );
-            giveEffects(event.getPlayersWhoSlept(), sleepingBuffs, sleepingCommands);
+        }
+        giveEffects(event.getPlayersWhoSlept(), sleepingBuffs, sleepingCommands);
+
+        List<Player> nonSleepers = new ArrayList<>();
+        for (Player player : event.getPlayersWhoDidNotSleep())
+        {
+            if ( ! bypassChecker.isPlayerBypassed( player ))
+                nonSleepers.add( player );
         }
 
         if (sleepingDebuffs.size() > 0)
         {
-            List<Player> nonSleepers = new ArrayList<>();
-            for (Player player : event.getPlayersWhoDidNotSleep())
-            {
-                if ( ! bypassChecker.isPlayerBypassed( player ))
-                    nonSleepers.add( player );
-            }
-
             messenger.sendMessage(
                     nonSleepers,
                     "debuff_received",
                     new MsgEntry("<var>", "" + sleepingDebuffs.size())
             );
-            giveEffects(nonSleepers, sleepingDebuffs, nonSleepingCommands);
         }
+        giveEffects(nonSleepers, sleepingDebuffs, nonSleepingCommands);
     }
 
 
