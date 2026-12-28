@@ -15,8 +15,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -109,6 +111,35 @@ public class SleepWorldTest
         expectedList.add(p3);
 
         assert sleepWorld.getValidPlayersInWorld().equals( expectedList );
+    }
+
+    @Test
+    public void testNPCsAreNotCounted()
+    {
+        List<Player> mockPlayerList = new ArrayList<>();
+        Player player = mock( Player.class );
+        mockGetEnvironment(player);
+        mockPlayerList.add(player);
+
+        for (int i = 0; i < 4; i++)
+        {
+            Player npc = mock( Player.class );
+            mockGetEnvironment(npc);
+            when(npc.hasMetadata("NPC")).thenReturn(true);
+            mockPlayerList.add(npc);
+        }
+
+        World world = mock(World.class);
+        when(world.getPlayers()).thenReturn( mockPlayerList );
+
+        ConfigContainer container = mockConfigContainer();
+        YamlConfiguration config = container.getSleeping_settings();
+        when(config.getInt("needed")).thenReturn(30);
+
+        SleepWorld sleepWorld = new SleepWorld(world, container, mock(BypassChecker.class), mock(BPLogger.class));
+
+        assertEquals( 1, sleepWorld.getNumNeeded() );
+        assertEquals( Collections.singletonList(player), sleepWorld.getAllPlayersInWorld() );
     }
 
     @Test

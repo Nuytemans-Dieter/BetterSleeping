@@ -38,6 +38,7 @@ public class SleepWorld
 
     /**
      * Get all players that are in this world, regardless of whether they sleep/are bypassed
+     * NPCs (e.g. from Citizens) are not included
      *
      * @return a list of players
      */
@@ -45,6 +46,7 @@ public class SleepWorld
     {
         return world.getPlayers().stream()
                 .filter(this::isPlayerInValidEnvironment)
+                .filter(player -> !player.hasMetadata("NPC"))
                 .collect(Collectors.toList());
     }
 
